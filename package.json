@@ -1,0 +1,34 @@
+{
+  "name": "phone-mirror-studio",
+  "version": "1.0.0",
+  "description": "Android Phone Mirroring & Recording Studio for PC using ADB and scrcpy",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "electron": "electron .",
+    "build:exe": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.phonemirror.studio",
+    "productName": "Phone Mirror Studio",
+    "win": {
+      "target": "portable"
+    }
+  },
+  "keywords": [
+    "android",
+    "mirror",
+    "scrcpy",
+    "adb",
+    "screen-recorder",
+    "electron"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^35.7.5"
+  },
+  "allowScripts": {
+    "electron@35.7.5": true
+  }
+}

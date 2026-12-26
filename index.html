@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phone Mirror Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">📱</div>
+        <div>
+          <h1>Phone Mirror Studio</h1>
+          <p class="subtitle">Android Mirroring &amp; HD Recording</p>
+        </div>
+      </div>
+      <div class="tool-status">
+        <span id="adb-badge" class="badge badge-warn">ADB: Checking...</span>
+        <span id="scrcpy-badge" class="badge badge-warn">scrcpy: Checking...</span>
+        <button id="btn-tools-dir" class="btn btn-ghost btn-sm" title="Select folder containing adb.exe & scrcpy.exe">
+          Set Tools Path
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left: Devices & Wi-Fi -->
+      <section class="card devices-card">
+        <div class="card-header">
+          <h2>Devices</h2>
+          <button id="btn-refresh" class="btn btn-ghost btn-sm">Refresh</button>
+        </div>
+
+        <div id="device-list" class="device-list">
+          <div class="empty-state">No devices detected. Connect via USB with USB Debugging enabled.</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="wifi-section">
+          <h3>Wireless (Wi-Fi) Mirroring</h3>
+          <p class="hint">1. Connect USB &amp; click Auto-Connect Wi-Fi (no IP needed). 2. Unplug USB.</p>
+          <button id="btn-auto-wifi" class="btn btn-primary btn-full" style="margin-bottom:6px;">⚡ Auto-Connect Wi-Fi</button>
+          <button id="btn-tcpip" class="btn btn-secondary btn-full">Enable TCP/IP (Port 5555)</button>
+          <div class="wifi-input-row">
+            <input id="wifi-ip" type="text" placeholder="192.168.1.100 (Optional)" />
+            <button id="btn-wifi-connect" class="btn btn-secondary">Connect</button>
+          </div>
+          <button id="btn-bt-connect" class="btn btn-secondary btn-full" style="margin-top:8px;">🔵 Bluetooth Tethering Connect</button>
+        </div>
+      </section>
+
+      <!-- Right: Studio Controls -->
+      <section class="card studio-card">
+        <div class="card-header">
+          <h2>Mirror &amp; Recording Settings</h2>
+          <div id="rec-indicator" class="rec-pill hidden">
+            <span class="rec-dot"></span>
+            <span id="rec-timer">00:00</span>
+          </div>
+        </div>
+
+        <div class="preset-bar" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm preset-btn" data-size="0" data-bitrate="24" data-fps="120">⚡ 0% Lag (Max)</button>
+          <button class="btn btn-secondary btn-sm preset-btn" data-size="3840" data-bitrate="24" data-fps="60">4K (2160p)</button>
+          <button class="btn btn-secondary btn-sm preset-btn" data-size="2560" data-bitrate="16" data-fps="60">2K (1440p)</button>
+          <button class="btn btn-secondary btn-sm preset-btn" data-size="1920" data-bitrate="10" data-fps="60">1080p</button>
+          <button class="btn btn-secondary btn-sm preset-btn" data-size="1280" data-bitrate="6" data-fps="60">720p</button>
+        </div>
+
+        <div class="settings-grid">
+          <div class="field">
+            <label for="bitrate">Video Bitrate: <strong id="bitrate-val">8 Mbps</strong></label>
+            <input id="bitrate" type="range" min="2" max="24" step="2" value="8" />
+          </div>
+
+          <div class="field">
+            <label for="fps">Max FPS</label>
+            <select id="fps">
+              <option value="30">30 FPS</option>
+              <option value="60" selected>60 FPS</option>
+              <option value="90">90 FPS</option>
+              <option value="120">120 FPS</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="max-size">Max Resolution</label>
+            <select id="max-size">
+              <option value="0" selected>Native</option>
+              <option value="3840">4K (3840)</option>
+              <option value="2560">2K (2560)</option>
+              <option value="1920">1080p (1920)</option>
+              <option value="1280">720p (1280)</option>
+              <option value="1024">1024px</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggles-grid">
+          <label class="toggle">
+            <input id="opt-audio" type="checkbox" checked />
+            <span>Forward Audio</span>
+          </label>
+          <select id="audio-source" style="width:auto;" title="Audio Source">
+            <option value="output" selected>Media / System</option>
+            <option value="mic">Mic (Voice / Calls)</option>
+            <option value="playback">Playback (Android 13+)</option>
+          </select>
+          <label class="toggle">
+            <input id="opt-awake" type="checkbox" checked />
+            <span>Stay Awake</span>
+          </label>
+          <label class="toggle">
+            <input id="opt-screen-off" type="checkbox" />
+            <span>Turn Phone Screen Off</span>
+          </label>
+          <label class="toggle">
+            <input id="opt-top" type="checkbox" />
+            <span>Always On Top</span>
+          </label>
+        </div>
+
+        <div class="output-row">
+          <div class="output-path">
+            <span class="label">Save Folder:</span>
+            <code id="output-dir-text">Loading...</code>
+          </div>
+          <div class="output-actions">
+            <button id="btn-choose-dir" class="btn btn-ghost btn-sm">Change</button>
+            <button id="btn-open-dir" class="btn btn-ghost btn-sm">Open Folder</button>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button id="btn-start" class="btn btn-primary btn-lg">▶ Start Mirroring</button>
+          <button id="btn-stop" class="btn btn-danger btn-lg" disabled>■ Stop Mirror</button>
+          <button id="btn-record" class="btn btn-secondary btn-lg">⏺ Start Recording</button>
+          <select id="camera-facing" style="width:auto;">
+            <option value="back" selected>Back Cam</option>
+            <option value="front">Front Cam</option>
+          </select>
+          <select id="camera-orientation" style="width:auto;" title="Camera Alignment">
+            <option value="auto">Auto</option>
+            <option value="0">0°</option>
+            <option value="90" selected>90°</option>
+            <option value="180">180°</option>
+            <option value="270">270°</option>
+          </select>
+          <button id="btn-camera" class="btn btn-secondary btn-lg">🎥 Camera On</button>
+          <button id="btn-screenshot" class="btn btn-secondary btn-lg">📷 Screenshot</button>
+        </div>
+
+        <div class="log-box">
+          <div class="log-header">
+            <span>Activity Log</span>
+            <button id="btn-clear-log" class="btn btn-ghost btn-xs">Clear</button>
+          </div>
+          <pre id="log-output">Ready.</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
